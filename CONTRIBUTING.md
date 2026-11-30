@@ -82,6 +82,11 @@ Run `Rscript tests/testthat.R` for standard checks and `Rscript tests/refactor/t
 for assessment output contracts. Use the root R environment; the test-specific dependency
 manifest is for CI. `Rscript tests/coverage.R` measures production functions exercised
 in-process by the standard suite and creates the ignored `coverage.xml` report.
+Reporting tests reuse covr's instrumented private environment during coverage runs;
+ordinary test runs load an isolated validator as usual. The coverage runner checks
+that every reporting source file records execution before exporting the report.
+Subprocess CLI checks still verify process behaviour, while in-process tests supply
+coverage counts.
 The separate coverage CI job uploads that report using the
 [Codecov Action](https://github.com/codecov/codecov-action).
 

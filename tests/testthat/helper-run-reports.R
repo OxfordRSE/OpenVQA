@@ -1,6 +1,10 @@
 report_repo <- normalizePath(file.path("..", ".."))
-validator <- new.env()
-withr::with_dir(report_repo, sys.source("validate.R", envir = validator))
+if (exists(".coverage_validator", inherits = TRUE)) {
+  validator <- .coverage_validator
+} else {
+  validator <- new.env()
+  withr::with_dir(report_repo, sys.source("validate.R", envir = validator))
+}
 report_schema <- file.path(report_repo, "schema", "run-report.schema.json")
 
 validation_project <- function(method = "assume.0") {
