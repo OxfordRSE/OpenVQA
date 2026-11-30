@@ -54,7 +54,7 @@ separate user library or explicitly declare it if it belongs in the project envi
 | Location | Responsibility |
 | --- | --- |
 | `analyse.R`, `validate.R` | Analysis and validation entry points. |
-| `pipeline/` | File loading and resolved configuration. |
+| `pipeline/` | File loading, resolved configuration and shared run-report publication. |
 | `validation/` | Input schemas, required files and cross-file checks. |
 | `preprocessing/` | Input filtering, standardisation and land-cover summaries. |
 | `indicators/` | Callable calculations for individual ecological indicators. |
@@ -63,12 +63,30 @@ separate user library or explicitly declare it if it belongs in the project envi
 | `includes/` | Focused mathematical, plotting and output helpers. |
 | `tests/testthat/`, `tests/refactor/` | Standard tests and assessment output contracts. |
 
+Validation JSON reports follow [the run-report contract](docs/run-reports.md) and
+`schema/run-report.schema.json`. `validate.R` owns validation orchestration and returns
+results before the CLI chooses its exit. `pipeline/run-report.R` owns the shared
+envelope and publication, while `reporting/` retains scientific summary generation.
+Each run contains independently valid assessment reports. `validation/snapshot.R`
+records the CSV manifest and raw project `params.yaml` identity; resolved-settings/code
+fingerprints remain deferred. `validation/project-report.R` retains unchanged child
+evidence when merging assessment-only updates; collections carry no overall verdict.
+Checks are grouped by stage with inherited assessment context. Completed results
+and exports are checked by `validated_run_report_json()` before exposure; reuse
+that helper rather than duplicating serialization or AJV setup. Keep scientific
+check rules separate from report structure and issue-label changes.
+
 ## Tests and coverage
 
 Run `Rscript tests/testthat.R` for standard checks and `Rscript tests/refactor/testthat.R`
 for assessment output contracts. Use the root R environment; the test-specific dependency
 manifest is for CI. `Rscript tests/coverage.R` measures production functions exercised
 in-process by the standard suite and creates the ignored `coverage.xml` report.
+Reporting tests reuse covr's instrumented private environment during coverage runs;
+ordinary test runs load an isolated validator as usual. The coverage runner checks
+that every reporting source file records execution before exporting the report.
+Subprocess CLI checks still verify process behaviour, while in-process tests supply
+coverage counts.
 The separate coverage CI job uploads that report using the
 [Codecov Action](https://github.com/codecov/codecov-action).
 
