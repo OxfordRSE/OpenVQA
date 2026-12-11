@@ -580,7 +580,6 @@ plot.ol.nbin <- function(x.vals, s1, mu1, s2, mu2, title.main = "",
 }
 
 multiplot <- function(..., plotlist = NULL, file, cols = 1, layout = NULL) {
-  library(grid)
   ###################################################
   # Multiple plot function
   #
@@ -615,15 +614,15 @@ multiplot <- function(..., plotlist = NULL, file, cols = 1, layout = NULL) {
     print(plots[[1]])
   } else {
     # Set up the page
-    grid.newpage()
-    pushViewport(viewport(layout = grid.layout(nrow(layout), ncol(layout))))
+    grid::grid.newpage()
+    grid::pushViewport(grid::viewport(layout = grid::grid.layout(nrow(layout), ncol(layout))))
 
     # Make each plot, in the correct location
     for (i in 1:numPlots) {
       # Get the i,j matrix positions of the regions that contain this subplot
       matchidx <- as.data.frame(which(layout == i, arr.ind = TRUE))
 
-      print(plots[[i]], vp = viewport(
+      print(plots[[i]], vp = grid::viewport(
         layout.pos.row = matchidx$row,
         layout.pos.col = matchidx$col
       ))
@@ -650,11 +649,13 @@ mm.power <- function(df.pwr, pwr.target = NULL) {
   # Requires package
   ###################################################
 
-  if (!require(drc)) stop("ERROR: package 'drc' not loaded")
+  if (!requireNamespace("drc", quietly = TRUE)) {
+    stop("ERROR: package 'drc' not loaded")
+  }
 
   if (is.null(pwr.target)) pwr.target <- 0.80
 
-  model.drm <- drm(pwr ~ n, data = df.pwr, fct = MM.2())
+  model.drm <- drc::drm(pwr ~ n, data = df.pwr, fct = drc::MM.2())
   mm <- data.frame(n = seq(0, max(df.pwr$n), length.out = 1000))
   mm$pwr.fit <- predict(model.drm, newdata = mm)
 
@@ -691,8 +692,12 @@ plot.mm.power <- function(
   # Returns: ggplot object, ready for printing and saving
   ###################################################
 
-  if (!require(drc)) stop("ERROR: package 'drc' not loaded")
-  if (!require(ggplot2)) stop("ERROR: package 'ggplot2' not loaded")
+  if (!requireNamespace("drc", quietly = TRUE)) {
+    stop("ERROR: package 'drc' not loaded")
+  }
+  if (!requireNamespace("ggplot2", quietly = TRUE)) {
+    stop("ERROR: package 'ggplot2' not loaded")
+  }
 
   if (is.null(pwr.target)) pwr.target <- 0.80
   if (is.null(title.main)) title.main <- ""
@@ -708,39 +713,41 @@ plot.mm.power <- function(
   # Plot the power curve
   # --------------------------------------------
 
-  p <- ggplot(df.pwr.fit, aes(x = n, y = pwr)) +
-    theme_bw() +
+  p <- ggplot2::ggplot(df.pwr.fit, ggplot2::aes(x = n, y = pwr)) +
+    ggplot2::theme_bw() +
     xlab(x.title) +
     ylab(y.title) +
-    ggtitle(title.main) +
-    geom_point(alpha = 0.5) +
-    geom_line(data = df.pwr.fit, aes(x = n, y = pwr.fit), colour = "red")
+    ggplot2::ggtitle(title.main) +
+    ggplot2::geom_point(alpha = 0.5) +
+    ggplot2::geom_line(data = df.pwr.fit, ggplot2::aes(x = n, y = pwr.fit), colour = "red")
 
   # Add horizontal line at target power or precision
-  p <- p + geom_hline(aes(yintercept = pwr.target), colour = "#BB0000", linetype = "dotted")
+  p <- p + ggplot2::geom_hline(ggplot2::aes(yintercept = pwr.target),
+    colour = "#BB0000", linetype = "dotted")
 
   n.axis.max <- max(df.pwr$n)
   if (n.target <= n.axis.max) {
     # Add vertical line for n @ target power or precision
-    p <- p + geom_vline(aes(xintercept = n.target), colour = "#BB0000", linetype = "dotted")
+    p <- p + ggplot2::geom_vline(ggplot2::aes(xintercept = n.target),
+      colour = "#BB0000", linetype = "dotted")
   }
 
   # theme with white background
-  p <- p + theme_bw()
+  p <- p + ggplot2::theme_bw()
 
   # eliminates background, gridlines, and chart border
-  p <- p + theme(
-    plot.background = element_blank(),
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank()
+  p <- p + ggplot2::theme(
+    plot.background = ggplot2::element_blank(),
+    panel.grid.major = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank()
   )
 
   # Set text sizes
-  p <- p + theme(
-    axis.text = element_text(size = 12),
-    axis.title = element_text(size = 14, face = "bold")
+  p <- p + ggplot2::theme(
+    axis.text = ggplot2::element_text(size = 12),
+    axis.title = ggplot2::element_text(size = 14, face = "bold")
   )
-  p <- p + theme(plot.title = element_text(size = 22))
+  p <- p + ggplot2::theme(plot.title = ggplot2::element_text(size = 22))
 
   # return the graph
   return(p)
@@ -889,7 +896,9 @@ plot.power.logistic <- function(
   # Returns: ggplot object, ready for printing and saving
   ###################################################
 
-  if (!require(ggplot2)) stop("ERROR: package 'ggplot2' not loaded")
+  if (!requireNamespace("ggplot2", quietly = TRUE)) {
+    stop("ERROR: package 'ggplot2' not loaded")
+  }
 
   # Convert the vectors to a data frame
   df.pwr.fit <- as.data.frame(list(n, pwr, pwr.fit))
@@ -932,21 +941,22 @@ plot.power.logistic <- function(
   # Plot the power curve
   # --------------------------------------------
 
-  p <- ggplot(df.pwr.fit, aes(x = n, y = pwr)) +
-    theme_bw() +
+  p <- ggplot2::ggplot(df.pwr.fit, ggplot2::aes(x = n, y = pwr)) +
+    ggplot2::theme_bw() +
     xlab(x.title) +
     ylab(y.title) +
-    ggtitle(title.main) +
-    geom_point(alpha = 0.5) +
-    geom_line(data = df.pwr.fit, aes(x = n, y = pwr.fit), colour = "red")
+    ggplot2::ggtitle(title.main) +
+    ggplot2::geom_point(alpha = 0.5) +
+    ggplot2::geom_line(data = df.pwr.fit, ggplot2::aes(x = n, y = pwr.fit), colour = "red")
 
   # Set y axis limit
-  p <- p + scale_y_continuous(limits = c(0, 1))
+  p <- p + ggplot2::scale_y_continuous(limits = c(0, 1))
 
   # Add horizontal line at target power or precision & label it
-  p <- p + geom_hline(aes(yintercept = pwr.target), colour = "#BB0000", linetype = "dotted")
+  p <- p + ggplot2::geom_hline(ggplot2::aes(yintercept = pwr.target),
+    colour = "#BB0000", linetype = "dotted")
   p.text <- paste0("Power=", pwr.target)
-  p <- p + geom_text(aes(p.text.pos, pwr.target,
+  p <- p + ggplot2::geom_text(ggplot2::aes(p.text.pos, pwr.target,
     label = p.text, vjust = -1,
     fontface = "plain", family = "sans"
   ), size = 5)
@@ -954,11 +964,12 @@ plot.power.logistic <- function(
   n.axis.max <- max(df.pwr.fit$n)
   if (n.target <= n.axis.max) {
     # Add vertical line for n @ target power or precision, and label it
-    p <- p + geom_vline(aes(xintercept = n.target), colour = "#BB0000", linetype = "dotted")
+    p <- p + ggplot2::geom_vline(ggplot2::aes(xintercept = n.target),
+      colour = "#BB0000", linetype = "dotted")
     n.text <- paste0("N.min=", n.target)
     # n.text.y.pos <- min(pwr)+0.03
     n.text.y.pos <- 0.06
-    p <- p + geom_text(aes(n.text.pos, n.text.y.pos,
+    p <- p + ggplot2::geom_text(ggplot2::aes(n.text.pos, n.text.y.pos,
       label = n.text, vjust = 2,
       fontface = "plain", family = "sans"
     ), size = 5)
@@ -976,21 +987,21 @@ plot.power.logistic <- function(
   # }
 
   # theme with white background
-  p <- p + theme_bw()
+  p <- p + ggplot2::theme_bw()
 
   # eliminates background, gridlines, and chart border
-  p <- p + theme(
-    plot.background = element_blank(),
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank()
+  p <- p + ggplot2::theme(
+    plot.background = ggplot2::element_blank(),
+    panel.grid.major = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank()
   )
 
   # Set text sizes
-  p <- p + theme(
-    axis.text = element_text(size = 12),
-    axis.title = element_text(size = 14, face = "bold")
+  p <- p + ggplot2::theme(
+    axis.text = ggplot2::element_text(size = 12),
+    axis.title = ggplot2::element_text(size = 14, face = "bold")
   )
-  p <- p + theme(plot.title = element_text(size = 14))
+  p <- p + ggplot2::theme(plot.title = ggplot2::element_text(size = 14))
 
   # return the graph
   return(p)
@@ -1060,7 +1071,9 @@ plot.power.logistic.multi.ei <- function(df.pwr,
   # Returns: ggplot object, ready for printing and saving
   ###################################################
 
-  if (!require(ggplot2)) stop("ERROR: package 'ggplot2' not loaded")
+  if (!requireNamespace("ggplot2", quietly = TRUE)) {
+    stop("ERROR: package 'ggplot2' not loaded")
+  }
 
   # Extract key variables and vectors
   df.pwr$e.size <- as.factor(df.pwr$e.size) # Convert effect size to a factor
@@ -1149,75 +1162,76 @@ plot.power.logistic.multi.ei <- function(df.pwr,
   # --------------------------------------------
 
   if (grayscale == TRUE) {
-    p <- ggplot(df.pwr, aes(x = n, y = pwr, shape = e.size)) +
-      theme_bw() +
+    p <- ggplot2::ggplot(df.pwr, ggplot2::aes(x = n, y = pwr, shape = e.size)) +
+      ggplot2::theme_bw() +
       xlab(x.title) +
       ylab(y.title) +
-      ggtitle(title.main) +
-      geom_point(alpha = 0.95)
+      ggplot2::ggtitle(title.main) +
+      ggplot2::geom_point(alpha = 0.95)
   } else {
-    p <- ggplot(df.pwr, aes(x = n, y = pwr, colour = e.size, shape = e.size)) +
-      theme_bw() +
+    p <- ggplot2::ggplot(df.pwr, ggplot2::aes(x = n, y = pwr, colour = e.size, shape = e.size)) +
+      ggplot2::theme_bw() +
       xlab(x.title) +
       ylab(y.title) +
-      ggtitle(title.main) +
-      geom_point(alpha = 0.95)
+      ggplot2::ggtitle(title.main) +
+      ggplot2::geom_point(alpha = 0.95)
 
     # Apply manual colour scale and set legend title
-    p <- p + scale_colour_manual(values = setNames(color.codes, e.sizes)) +
-      labs(colour = legend.title, linetype = legend.title, shape = legend.title)
+    p <- p + ggplot2::scale_colour_manual(values = setNames(color.codes, e.sizes)) +
+      ggplot2::labs(colour = legend.title, linetype = legend.title, shape = legend.title)
   }
 
   # Set legend sort order
   # DOESN'T WORK!
-  p <- p + guides(fill = guide_legend(reverse = reverse.legend))
+  p <- p + ggplot2::guides(fill = ggplot2::guide_legend(reverse = reverse.legend))
 
   if (no.fill == TRUE) {
-    p <- p + scale_shape(solid = FALSE)
+    p <- p + ggplot2::scale_shape(solid = FALSE)
   }
 
   # Apply manual shapes
   # p <- p + scale_shape_manual(values=shape.codes)
 
   # Add the logistic fit lines
-  p <- p + geom_line(aes(y = fit), show.legend = FALSE)
+  p <- p + ggplot2::geom_line(ggplot2::aes(y = fit), show.legend = FALSE)
 
   # Modify the size of the legend symbols
-  p <- p + guides(colour = guide_legend(override.aes = list(size = 3))) +
-    theme(legend.key = element_rect(fill = NA))
+  p <- p + ggplot2::guides(colour = ggplot2::guide_legend(override.aes = list(size = 3))) +
+    ggplot2::theme(legend.key = ggplot2::element_rect(fill = NA))
 
   # Set axis limits, removing gutter
-  p <- p + scale_x_continuous(limits = c(x.axis.min, x.axis.max))
-  p <- p + scale_y_continuous(limits = c(y.axis.min, y.axis.max))
+  p <- p + ggplot2::scale_x_continuous(limits = c(x.axis.min, x.axis.max))
+  p <- p + ggplot2::scale_y_continuous(limits = c(y.axis.min, y.axis.max))
 
   # Add horizontal line at target power or precision & label it
-  p <- p + geom_hline(aes(yintercept = pwr.target), colour = "black", linetype = "dotted")
+  p <- p + ggplot2::geom_hline(ggplot2::aes(yintercept = pwr.target),
+    colour = "black", linetype = "dotted")
   p.text <- paste0("Power=", pwr.target)
   # p <- p + geom_text(aes(p.text.pos, pwr.target, label=p.text, vjust=-1, fontface="plain",
   # family="sans"), size=5, colour="black" , show.legend=FALSE )
-  p <- p + geom_text(aes(p.text.pos - 5, pwr.target, label = p.text, vjust = -1),
+  p <- p + ggplot2::geom_text(ggplot2::aes(p.text.pos - 5, pwr.target, label = p.text, vjust = -1),
     size = 5,
     colour = "black", show.legend = FALSE
   )
 
   # Add vertical lines for n.min @ target power, and label them
   if (grayscale == TRUE) {
-    p <- p + geom_vline(
-      data = df.pwr, aes(xintercept = n.min), linetype = "dashed",
+    p <- p + ggplot2::geom_vline(
+      data = df.pwr, ggplot2::aes(xintercept = n.min), linetype = "dashed",
       show.legend = FALSE
     )
   } else {
-    p <- p + geom_vline(
-      data = df.pwr, aes(xintercept = n.min, colour = e.size),
+    p <- p + ggplot2::geom_vline(
+      data = df.pwr, ggplot2::aes(xintercept = n.min, colour = e.size),
       linetype = "dashed", show.legend = FALSE
     )
   }
 
   # Label the lines
   leg.pos.y <- df.pwr$e.size
-  p <- p + geom_text(
+  p <- p + ggplot2::geom_text(
     data = df.pwr,
-    aes(
+    ggplot2::aes(
       x = n.min.txt.pos.x,
       y = n.min.txt.pos.y + 0.2,
       label = n.min.txt,
@@ -1231,26 +1245,26 @@ plot.power.logistic.multi.ei <- function(df.pwr,
   )
 
   # theme with white background
-  p <- p + theme_bw()
+  p <- p + ggplot2::theme_bw()
 
   # eliminates background, gridlines, and chart border
-  p <- p + theme(
-    plot.background = element_blank(),
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank()
+  p <- p + ggplot2::theme(
+    plot.background = ggplot2::element_blank(),
+    panel.grid.major = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank()
   )
 
   # Set text sizes
-  p <- p + theme(
-    axis.text = element_text(size = 12),
-    axis.title = element_text(size = 14, face = "plain")
+  p <- p + ggplot2::theme(
+    axis.text = ggplot2::element_text(size = 12),
+    axis.title = ggplot2::element_text(size = 14, face = "plain")
   )
-  p <- p + theme(plot.title = element_text(size = 16, face = "bold"))
-  p <- p + theme(legend.text = element_text(size = 12))
-  p <- p + theme(legend.title = element_text(size = 14))
+  p <- p + ggplot2::theme(plot.title = ggplot2::element_text(size = 16, face = "bold"))
+  p <- p + ggplot2::theme(legend.text = ggplot2::element_text(size = 12))
+  p <- p + ggplot2::theme(legend.title = ggplot2::element_text(size = 14))
 
   if (title.main.center == TRUE) {
-    p <- p + theme(plot.title = element_text(hjust = 0.5))
+    p <- p + ggplot2::theme(plot.title = ggplot2::element_text(hjust = 0.5))
   }
 
   # return the graph
@@ -1313,7 +1327,9 @@ plot.power.logistic.multi.veg <- function(
   # Returns: ggplot object, ready for printing and saving
   ###################################################
 
-  if (!require(ggplot2)) stop("ERROR: package 'ggplot2' not loaded")
+  if (!requireNamespace("ggplot2", quietly = TRUE)) {
+    stop("ERROR: package 'ggplot2' not loaded")
+  }
 
   # Extract key variables and vectors
   df.pwr$landcover <- as.factor(df.pwr$landcover) # Convert main grouping class to factor
@@ -1414,81 +1430,84 @@ plot.power.logistic.multi.veg <- function(
   # Plot the power curve
   # --------------------------------------------
 
-  p <- ggplot(df.pwr, aes(x = n, y = pwr, colour = landcover)) +
-    theme_bw() +
+  p <- ggplot2::ggplot(df.pwr, ggplot2::aes(x = n, y = pwr, colour = landcover)) +
+    ggplot2::theme_bw() +
     xlab(x.title) +
     ylab(y.title) +
-    ggtitle(title.main) +
-    geom_point(alpha = 0.95)
+    ggplot2::ggtitle(title.main) +
+    ggplot2::geom_point(alpha = 0.95)
 
   # Add the logistic fit lines
-  p <- p + geom_line(aes(y = fit), show.legend = FALSE)
+  p <- p + ggplot2::geom_line(ggplot2::aes(y = fit), show.legend = FALSE)
 
   if (no.legend == TRUE) {
     # Turn off legend
-    p <- p + theme(legend.position = "none")
+    p <- p + ggplot2::theme(legend.position = "none")
   } else {
     # Modify the size of the legend symbols
-    p <- p + guides(colour = guide_legend(override.aes = list(size = 3))) +
-      theme(legend.key = element_rect(fill = NA))
+    p <- p + ggplot2::guides(colour = ggplot2::guide_legend(override.aes = list(size = 3))) +
+      ggplot2::theme(legend.key = ggplot2::element_rect(fill = NA))
   }
 
   # Set axis limits, removing gutter
-  p <- p + scale_x_continuous(limits = c(x.axis.min, x.axis.max))
-  p <- p + scale_y_continuous(limits = c(y.axis.min, y.axis.max))
+  p <- p + ggplot2::scale_x_continuous(limits = c(x.axis.min, x.axis.max))
+  p <- p + ggplot2::scale_y_continuous(limits = c(y.axis.min, y.axis.max))
 
   # Add horizontal line at target power or precision & label it
-  p <- p + geom_hline(aes(yintercept = pwr.target), colour = "black", linetype = "dotted")
+  p <- p + ggplot2::geom_hline(ggplot2::aes(yintercept = pwr.target),
+    colour = "black", linetype = "dotted")
   p.text <- paste0("Power=", pwr.target)
-  p <- p + geom_text(aes(p.text.pos - 1, pwr.target, label = p.text, vjust = -1),
+  p <- p + ggplot2::geom_text(ggplot2::aes(p.text.pos - 1, pwr.target, label = p.text, vjust = -1),
     size = 5,
     colour = "black", show.legend = FALSE
   )
 
   # Add vertical lines for n.min @ target power, and label them
   if (n.min.minmaxonly == TRUE) {
-    p <- p + geom_vline(aes(xintercept = n.min.min), colour = "black", linetype = "dotted")
-    p <- p + geom_vline(aes(xintercept = n.min.max), colour = "black", linetype = "dotted")
+    p <- p + ggplot2::geom_vline(ggplot2::aes(xintercept = n.min.min),
+      colour = "black", linetype = "dotted")
+    p <- p + ggplot2::geom_vline(ggplot2::aes(xintercept = n.min.max),
+      colour = "black", linetype = "dotted")
   } else {
-    p <- p + geom_vline(
-      data = df.pwr, aes(xintercept = n.min, colour = landcover),
+    p <- p + ggplot2::geom_vline(
+      data = df.pwr, ggplot2::aes(xintercept = n.min, colour = landcover),
       linetype = "dashed", show.legend = FALSE
     )
   }
 
   # Label the n.min lines
   if (n.min.minmaxonly == TRUE) {
-    p <- p + geom_text(aes(n.min.min + 1.5, 0,
+    p <- p + ggplot2::geom_text(ggplot2::aes(n.min.min + 1.5, 0,
       label = n.min.min.text, vjust = -1,
       fontface = "plain", family = "sans"
     ), size = 5, colour = "black", show.legend = FALSE)
-    p <- p + geom_text(aes(n.min.max + 1.5, 0.1,
+    p <- p + ggplot2::geom_text(ggplot2::aes(n.min.max + 1.5, 0.1,
       label = n.min.max.text, vjust = -1,
       fontface = "plain", family = "sans"
     ), size = 5, colour = "black", show.legend = FALSE)
   } else {
-    p <- p + geom_text(data = df.pwr, aes(n.min.txt.pos, 0,
+    p <- p + ggplot2::geom_text(data = df.pwr, ggplot2::aes(n.min.txt.pos, 0,
       label = n.min.txt, vjust = -1,
       fontface = "plain", family = "sans"
     ), size = 5, colour = "black", show.legend = FALSE)
   }
 
   # eliminates background, gridlines, and chart border
-  p <- p + theme(
-    plot.background = element_blank(),
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank()
+  p <- p + ggplot2::theme(
+    plot.background = ggplot2::element_blank(),
+    panel.grid.major = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank()
   )
 
   # Set text sizes
-  p <- p + theme(
-    axis.text = element_text(size = 12),
-    axis.title = element_text(size = 14, face = "bold")
+  p <- p + ggplot2::theme(
+    axis.text = ggplot2::element_text(size = 12),
+    axis.title = ggplot2::element_text(size = 14, face = "bold")
   )
-  p <- p + theme(plot.title = element_text(size = 16))
+  p <- p + ggplot2::theme(plot.title = ggplot2::element_text(size = 16))
   if (no.legend == FALSE) {
-    p <- p + theme(legend.text = element_text(size = 12))
-    p <- p + theme(legend.title = element_text(size = 14))
+    p <- p + ggplot2::theme(legend.text = ggplot2::element_text(size = 12))
+    p <- p + ggplot2::theme(legend.title = ggplot2::element_text(size = 14))
   }
 
   # return the graph
@@ -1532,35 +1551,35 @@ plot.boxplot <- function(df, x.col, y.col,
   if (is.null(fill.var)) fill.var <- x.col
   if (is.null(title.main)) title.main <- ""
 
-  p <- ggplot(
+  p <- ggplot2::ggplot(
     data = df,
-    aes(
+    ggplot2::aes(
       x = eval(parse(text = x.col)), y = eval(parse(text = y.col)),
       fill = eval(parse(text = fill.var))
     )
   ) +
-    geom_boxplot() +
-    theme(
+    ggplot2::geom_boxplot() +
+    ggplot2::theme(
       legend.position = "none",
-      plot.title = element_text(size = 18)
+      plot.title = ggplot2::element_text(size = 18)
     ) +
-    ggtitle(title.main) +
+    ggplot2::ggtitle(title.main) +
     xlab(x.lab) +
     ylab(y.lab)
 
   # Set color if requested
   if (!is.null(fill_manual)) {
-    p <- p + scale_fill_manual(values = c(fill_manual))
+    p <- p + ggplot2::scale_fill_manual(values = c(fill_manual))
   }
 
   # Set axis label format
-  p <- p + theme(
-    axis.title.x = element_text(face = "bold", size = 12),
-    axis.text.x = element_text(size = 14)
+  p <- p + ggplot2::theme(
+    axis.title.x = ggplot2::element_text(face = "bold", size = 12),
+    axis.text.x = ggplot2::element_text(size = 14)
   )
-  p <- p + theme(
-    axis.title.y = element_text(face = "bold", size = 12),
-    axis.text.y = element_text(size = 12)
+  p <- p + ggplot2::theme(
+    axis.title.y = ggplot2::element_text(face = "bold", size = 12),
+    axis.text.y = ggplot2::element_text(size = 12)
   )
 
   return(p)
@@ -1581,45 +1600,45 @@ plot.violin <- function(df, x.col, y.col,
   if (is.null(title.main)) title.main <- ""
   if (is.null(points.binwidth)) points.binwidth <- 0.05
 
-  p <- ggplot(
+  p <- ggplot2::ggplot(
     data = df,
-    aes(
+    ggplot2::aes(
       x = eval(parse(text = x.col)), y = eval(parse(text = y.col)),
       fill = eval(parse(text = fill.var))
     )
   ) +
-    geom_violin() +
-    theme(
+    ggplot2::geom_violin() +
+    ggplot2::theme(
       legend.position = "none",
-      plot.title = element_text(size = 18)
+      plot.title = ggplot2::element_text(size = 18)
     ) +
-    ggtitle(title.main) +
+    ggplot2::ggtitle(title.main) +
     xlab(x.lab) +
     ylab(y.lab)
 
   # Data points, no jitter
-  p <- p + geom_dotplot(
+  p <- p + ggplot2::geom_dotplot(
     binaxis = "y", stackdir = "center", dotsize = 0.3,
     binwidth = points.binwidth
   )
 
   # Mean and median
-  p <- p + stat_summary(fun = mean, geom = "point", size = 3)
-  p <- p + stat_summary(fun = median, geom = "point", shape = 23, size = 3)
+  p <- p + ggplot2::stat_summary(fun = mean, geom = "point", size = 3)
+  p <- p + ggplot2::stat_summary(fun = median, geom = "point", shape = 23, size = 3)
 
   # Set color if requested
   if (!is.null(fill_manual)) {
-    p <- p + scale_fill_manual(values = c(fill_manual))
+    p <- p + ggplot2::scale_fill_manual(values = c(fill_manual))
   }
 
   # Set axis label format
-  p <- p + theme(
-    axis.title.x = element_text(face = "bold", size = 12),
-    axis.text.x = element_text(size = 14)
+  p <- p + ggplot2::theme(
+    axis.title.x = ggplot2::element_text(face = "bold", size = 12),
+    axis.text.x = ggplot2::element_text(size = 14)
   )
-  p <- p + theme(
-    axis.title.y = element_text(face = "bold", size = 12),
-    axis.text.y = element_text(size = 12)
+  p <- p + ggplot2::theme(
+    axis.title.y = ggplot2::element_text(face = "bold", size = 12),
+    axis.text.y = ggplot2::element_text(size = 12)
   )
 
   return(p)
@@ -1647,9 +1666,9 @@ plot.hist.single <- function(
   if (is.null(text.y)) text.y <- "Count"
   if (is.null(text.x)) text.x <- x
 
-  p <- ggplot(df, aes(x = eval(parse(text = x.col)))) +
-    geom_histogram(color = "black", fill = fill.val, bins = no.bins) +
-    labs(title = title.main) +
+  p <- ggplot2::ggplot(df, ggplot2::aes(x = eval(parse(text = x.col)))) +
+    ggplot2::geom_histogram(color = "black", fill = fill.val, bins = no.bins) +
+    ggplot2::labs(title = title.main) +
     ylab(text.y) +
     xlab(text.x)
 
@@ -1659,20 +1678,20 @@ plot.hist.single <- function(
   }
 
   # Y axis limits
-  p <- p + scale_y_continuous(
+  p <- p + ggplot2::scale_y_continuous(
     expand = c(0, 0),
-    limits = c(0, max(ggplot_build(p)$data[[1]]$count) * 1.1)
+    limits = c(0, max(ggplot2::ggplot_build(p)$data[[1]]$count) * 1.1)
   )
 
   # Format title
-  p <- p + theme(plot.title = element_text(size = 12, face = "bold", hjust = 0.5))
+  p <- p + ggplot2::theme(plot.title = ggplot2::element_text(size = 12, face = "bold", hjust = 0.5))
 
   # Remove background & gridlines, add axis lines
-  p <- p + theme(
-    panel.grid.major = element_blank(),
-    panel.grid.minor = element_blank(),
-    panel.background = element_blank(),
-    axis.line = element_line(colour = "black")
+  p <- p + ggplot2::theme(
+    panel.grid.major = ggplot2::element_blank(),
+    panel.grid.minor = ggplot2::element_blank(),
+    panel.background = ggplot2::element_blank(),
+    axis.line = ggplot2::element_line(colour = "black")
   )
 
   return(p)

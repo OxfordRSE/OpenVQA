@@ -1202,7 +1202,9 @@ boot.cls <- function(x) {
   ###################################################
 
   # Check required packages
-  if (!require(simpleboot)) stop("ERROR: package 'simpleboot' not loaded")
+  if (!requireNamespace("simpleboot", quietly = TRUE)) {
+    stop("ERROR: package 'simpleboot' not loaded")
+  }
 
   vec.mean <- mean(x, na.rm = T)
 
@@ -1212,8 +1214,8 @@ boot.cls <- function(x) {
   } else {
     # Get bootstrap confidence limits
     # Using simpleboot package
-    x.boot <- one.boot(x, mean, R = 10000)
-    boot <- boot.ci(x.boot, type = "bca")
+    x.boot <- simpleboot::one.boot(x, mean, R = 10000)
+    boot <- boot::boot.ci(x.boot, type = "bca")
     boot.lcl <- boot$bca[4]
     boot.ucl <- boot$bca[5]
   }

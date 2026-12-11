@@ -1,9 +1,5 @@
 #!/usr/bin/env Rscript
 
-suppressPackageStartupMessages({
-  library(optparse)
-})
-
 source(file.path("validation", "helpers.R"), local = TRUE)
 source(file.path("pipeline", "io.R"), local = TRUE)
 source(file.path("pipeline", "params.R"), local = TRUE)
@@ -18,17 +14,17 @@ parse_cli_args <- function(args = commandArgs(trailingOnly = TRUE)) {
   # optparse handles `-h/--help` for us and accepts both
   # `--project-root /path` and `--project-root=/path`.
   option_list <- list(
-    make_option(
+    optparse::make_option(
       c("-d", "--project-root"),
       type = "character",
       help = "Root data directory that contains the assessment folders."
     ),
-    make_option(
+    optparse::make_option(
       c("-a", "--assessment"),
       type = "character",
       help = "Validate one assessment directory within the project; omit to validate the project."
     ),
-    make_option(
+    optparse::make_option(
       c("-x", "--exclude-dirs"),
       type = "character",
       default = NULL,
@@ -37,20 +33,20 @@ parse_cli_args <- function(args = commandArgs(trailingOnly = TRUE)) {
         "Additional trailing arguments are also treated as excluded dirs."
       )
     ),
-    make_option(
+    optparse::make_option(
       "--report",
       type = "character",
       help = "Write a JSON report to PATH (may be at the project data root)."
     ),
-    make_option("--overwrite",
+    optparse::make_option("--overwrite",
       action = "store_true", default = FALSE,
       help = "Replace the complete existing report at --report PATH."
     ),
-    make_option("--update-report",
+    optparse::make_option("--update-report",
       action = "store_true", default = FALSE,
       help = "With --assessment, replace/add only that assessment in an existing report."
     ),
-    make_option(
+    optparse::make_option(
       c("-v", "--verbose"),
       action = "store_true",
       default = FALSE,
@@ -58,7 +54,7 @@ parse_cli_args <- function(args = commandArgs(trailingOnly = TRUE)) {
     )
   )
 
-  parser <- OptionParser(
+  parser <- optparse::OptionParser(
     usage = "usage: %prog [options]",
     option_list = option_list,
     description = paste(
@@ -69,7 +65,7 @@ parse_cli_args <- function(args = commandArgs(trailingOnly = TRUE)) {
     )
   )
 
-  parsed <- parse_args(parser, args = args, positional_arguments = TRUE)
+  parsed <- optparse::parse_args(parser, args = args, positional_arguments = TRUE)
   options <- parsed$options
   if (isTRUE(options$overwrite) && isTRUE(options$`update-report`)) {
     stop("--overwrite and --update-report are mutually exclusive.", call. = FALSE)

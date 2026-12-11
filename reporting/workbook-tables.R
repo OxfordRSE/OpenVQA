@@ -593,7 +593,7 @@ workbook_indicators <- function(inputs, config) {
     # Make selected indicators plural
     for (i in 1:nrow(df.ind)) {
       if (curr.ei %in% c("PCGF", "GC", "PCESS")) {
-        df.ind$stratum[i] <- pluralize(df.ind$stratum[i])
+        df.ind$stratum[i] <- SemNetCleaner::pluralize(df.ind$stratum[i])
       }
     }
   }
@@ -636,7 +636,9 @@ workbook_indicators <- function(inputs, config) {
       # Make selected indicators plural
       if (curr.ei %in% c("PCGF", "PCESS")) {
         for (j in 1:nrow(df.ind.new.rows)) {
-          df.ind.new.rows$stratum[j] <- capFirst(pluralize(tolower(df.ind.new.rows$stratum[j])))
+          df.ind.new.rows$stratum[j] <- capFirst(
+            SemNetCleaner::pluralize(tolower(df.ind.new.rows$stratum[j]))
+          )
         }
       }
     }
@@ -656,13 +658,15 @@ workbook_indicators <- function(inputs, config) {
   df.ind <- df.ind[order(df.ind$f.group, df.ind$ind.group, df.ind$ind.name), ]
 
   # Make distribution values more readable
-  df.ind <- df.ind %>%
-    mutate(distn = case_when(
+  df.ind <- dplyr::mutate(
+    df.ind,
+    distn = dplyr::case_when(
       distn == "NBin" ~ "Negative binomial",
       distn == "Bet" ~ "Beta",
       distn == "gamma" ~ "Gamma",
       TRUE ~ distn
-    ))
+    )
+  )
 
   # Set final df but keep original
   df.ind.all <- df.ind
