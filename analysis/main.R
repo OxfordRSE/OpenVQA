@@ -10,7 +10,6 @@ source(file.path("includes", "indicator-results-functions.R"), local = TRUE)
 source(file.path("includes", "indicator-figure-functions.R"), local = TRUE)
 source(file.path("reporting", "main.R"), local = TRUE)
 source(file.path("analysis", "indicator-settings.R"), local = TRUE)
-source(file.path("analysis", "libraries.R"), local = TRUE)
 source(file.path("analysis", "fixed-quality.R"), local = TRUE)
 source(file.path("indicators", "sr.R"), local = TRUE)
 source(file.path("analysis", "cover-indicators.R"), local = TRUE)
@@ -108,7 +107,6 @@ run_vqa_analysis <- function(context, config = context$config, seed = NULL,
   inputs <- load_assessment_inputs(build_file_map(paths$inputs))
   logfile <- with_analysis_log(config, paths, {
     check_analysis_inputs(inputs, config)
-    load_analysis_libraries(config)
     if (config$qh_method %in% c("assume.0", "assume.1")) {
       run_fixed_quality(inputs, config, paths)
     } else {

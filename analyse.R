@@ -1,9 +1,5 @@
 #!/usr/bin/env Rscript
 
-suppressPackageStartupMessages({
-  library(optparse)
-})
-
 source(file.path("pipeline", "io.R"), local = TRUE)
 source(file.path("pipeline", "params.R"), local = TRUE)
 source(file.path("preprocessing", "helpers.R"), local = TRUE)
@@ -16,21 +12,21 @@ source(file.path("preprocessing", "workflow.R"), local = TRUE)
 source(file.path("analysis", "main.R"), local = TRUE)
 
 parse_cli_args <- function(args = commandArgs(trailingOnly = TRUE)) {
-  parser <- OptionParser(
+  parser <- optparse::OptionParser(
     usage = "usage: %prog --project-root <path> --assessment <name> [--seed <integer>]",
     option_list = list(
-      make_option(c("-d", "--project-root"), type = "character"),
-      make_option(c("-a", "--assessment"), type = "character"),
-      make_option("--version",
+      optparse::make_option(c("-d", "--project-root"), type = "character"),
+      optparse::make_option(c("-a", "--assessment"), type = "character"),
+      optparse::make_option("--version",
         action = "store_true", default = FALSE,
         help = "Print the OpenVQA version and exit."
       ),
-      make_option("--seed", type = "character", help = "Randomization seed (integer)."),
-      make_option("--no-figures", action = "store_true", default = FALSE)
+      optparse::make_option("--seed", type = "character", help = "Randomization seed (integer)."),
+      optparse::make_option("--no-figures", action = "store_true", default = FALSE)
     ),
     description = "Prepare validated inputs and run the VQA analysis."
   )
-  options <- parse_args(parser, args = args)
+  options <- optparse::parse_args(parser, args = args)
   if (isTRUE(options$version)) {
     return(list(version = readLines("VERSION", n = 1L, warn = FALSE)))
   }

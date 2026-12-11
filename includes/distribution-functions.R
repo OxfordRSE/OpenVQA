@@ -77,21 +77,21 @@ best.fit.beta <- function(df) {
   df$Rsp <- df$Rsp.tr
 
   # Basic model, equal dispersion, logit link
-  mod <- betareg(Rsp ~ Trt, data = df)
+  mod <- betareg::betareg(Rsp ~ Trt, data = df)
 
   # Basic model, log-log link function instead of (default) logit
-  mod2 <- betareg(Rsp ~ Trt, data = df, link = "loglog")
+  mod2 <- betareg::betareg(Rsp ~ Trt, data = df, link = "loglog")
 
   # Use model 3 only if have >2 values in each response category
   trt1.vals <- length(unique(df$Rsp[df$Trt == 0]))
   trt2.vals <- length(unique(df$Rsp[df$Trt == 1]))
   if (trt1.vals > 2 & trt2.vals > 2) {
     # Two parameter model, variable dispersion, logit link
-    mod3 <- betareg(Rsp ~ Trt | Trt, data = df)
+    mod3 <- betareg::betareg(Rsp ~ Trt | Trt, data = df)
   }
 
   # Two parameter model, variable dispersion, log-log link
-  mod4 <- betareg(Rsp ~ Trt, data = df, link = "loglog")
+  mod4 <- betareg::betareg(Rsp ~ Trt, data = df, link = "loglog")
 
   # Compare the models using AIC
   if (trt1.vals > 2 & trt2.vals > 2) {
@@ -121,7 +121,7 @@ best.fit.beta <- function(df) {
 
   # Run goodness of fit based on analysis of deviance
   # nb. function Anova from package car (NOT base "anova")
-  gf.mod <- Anova(mod.bet, type = "II")
+  gf.mod <- car::Anova(mod.bet, type = "II")
   gf <- gf.mod[[3]]
 
   # Save model pseudo-R2
@@ -152,8 +152,8 @@ best.fit.beta <- function(df) {
     # UNDER CONSTRUCTION! NOT READY
 
     # Run the model
-    mod <- gamlss(Rsp ~ Trt,
-      data = df, family = BEINF,
+    mod <- gamlss::gamlss(Rsp ~ Trt,
+      data = df, family = gamlss.dist::BEINF,
       sigma.formula = ~1,
       nu.formula = ~ x1 + x3 + x4,
       tau.formula = ~x5
@@ -277,21 +277,21 @@ beta.glm <- function(f, b) {
   ########################
 
   # Basic model, equal dispersion, logit link
-  mod <- betareg(Rsp ~ Trt, data = df)
+  mod <- betareg::betareg(Rsp ~ Trt, data = df)
 
   # Basic model, log-log link function instead of (default) logit
-  mod2 <- betareg(Rsp ~ Trt, data = df, link = "loglog")
+  mod2 <- betareg::betareg(Rsp ~ Trt, data = df, link = "loglog")
 
   # Use model 3 only if have >2 values in each response category
   trt1.vals <- length(unique(df$Rsp[df$Trt == 0]))
   trt2.vals <- length(unique(df$Rsp[df$Trt == 1]))
   if (trt1.vals > 2 & trt2.vals > 2) {
     # Two parameter model, variable dispersion, logit link
-    mod3 <- betareg(Rsp ~ Trt | Trt, data = df)
+    mod3 <- betareg::betareg(Rsp ~ Trt | Trt, data = df)
   }
 
   # Two parameter model, variable dispersion, log-log link
-  mod4 <- betareg(Rsp ~ Trt, data = df, link = "loglog")
+  mod4 <- betareg::betareg(Rsp ~ Trt, data = df, link = "loglog")
 
   # Compare the models using AIC
   if (trt1.vals > 2 & trt2.vals > 2) {
@@ -321,7 +321,7 @@ beta.glm <- function(f, b) {
 
   # Run goodness of fit based on analysis of deviance
   # nb. function Anova from package car (NOT base "anova")
-  gf.mod <- Anova(mod.bet, type = "II")
+  gf.mod <- car::Anova(mod.bet, type = "II")
   gf <- gf.mod[[3]]
 
   # Save model pseudo-R2
@@ -453,8 +453,12 @@ uni.fit.beta <- function(vec, shape1 = NULL, shape2 = NULL, lowlim = NULL) {
   ###################################################
 
   # Check required packages
-  if (!require(simpleboot)) stop("ERROR: package 'simpleboot' not loaded")
-  if (!require(MASS)) stop("ERROR: package 'MASS' not loaded")
+  if (!requireNamespace("simpleboot", quietly = TRUE)) {
+    stop("ERROR: package 'simpleboot' not loaded")
+  }
+  if (!requireNamespace("MASS", quietly = TRUE)) {
+    stop("ERROR: package 'MASS' not loaded")
+  }
 
   # Some preliminary tests
   if (max(vec) > 1 || min(vec) < 0) {
@@ -490,8 +494,8 @@ uni.fit.beta <- function(vec, shape1 = NULL, shape2 = NULL, lowlim = NULL) {
   # Using simpleboot package
   # Can't use CLs from fitdistr as they are asymptotic (symmetrical) confidence
   # limits; we need the actual asymmetrical CLs
-  x.boot <- one.boot(vec, mean, R = 10000)
-  mod.boot <- boot.ci(x.boot, type = "bca")
+  x.boot <- simpleboot::one.boot(vec, mean, R = 10000)
+  mod.boot <- boot::boot.ci(x.boot, type = "bca")
   mod.boot.lcl <- mod.boot$bca[4]
   mod.boot.ucl <- mod.boot$bca[5]
 
@@ -574,7 +578,7 @@ best.fit.pois <- function(df) {
   ########################
 
   # Run the model
-  mod <- glm.nb(Rsp ~ Trt, data = df)
+  mod <- MASS::glm.nb(Rsp ~ Trt, data = df)
 
   # Run goodness of fit X2 test
   gf <- 1 - pchisq(summary(mod)$deviance, summary(mod)$df.residual)
@@ -601,7 +605,7 @@ best.fit.pois <- function(df) {
     ########################
 
     # Run the model
-    mod <- zeroinfl(Rsp ~ Trt | 1, data = df, dist = "poisson")
+    mod <- pscl::zeroinfl(Rsp ~ Trt | 1, data = df, dist = "poisson")
     mod.sum <- summary(mod)
 
     # Run goodness of fit measure on zero-inflation coefficient
@@ -635,7 +639,7 @@ best.fit.pois <- function(df) {
     # Try first with logit function, if that doesn't work, try probit,
     # if still fail, count model as failed
 
-    mod <- tryCatch(zeroinfl(Rsp ~ Trt | 1, data = df, dist = "negbin"),
+    mod <- tryCatch(pscl::zeroinfl(Rsp ~ Trt | 1, data = df, dist = "negbin"),
       error = function(cond) {
         return("FAIL")
       },
@@ -644,7 +648,7 @@ best.fit.pois <- function(df) {
       }
     )
     if (mod[1] == "FAIL") {
-      mod <- tryCatch(zeroinfl(Rsp ~ Trt | 1, data = df, dist = "negbin", link = "probit"),
+      mod <- tryCatch(pscl::zeroinfl(Rsp ~ Trt | 1, data = df, dist = "negbin", link = "probit"),
         error = function(cond) {
           return("FAIL")
         },
@@ -936,7 +940,9 @@ fit.beta <- function(
 
   maxTries <- 10 # Max time to try fit before reporting error
 
-  if (!require(MASS)) stop("Required package MASS not installed!")
+  if (!requireNamespace("MASS", quietly = TRUE)) {
+    stop("Required package MASS not installed!")
+  }
 
   # Transform if any values==1 or 0
   # Throws error if (a) outside interval [0,1], (b) vector is null,
@@ -1023,11 +1029,13 @@ fit.beta <- function(
       ################################################
 
       # Check required package
-      if (!require(simpleboot)) stop("ERROR: package 'simpleboot' not loaded")
+      if (!requireNamespace("simpleboot", quietly = TRUE)) {
+        stop("ERROR: package 'simpleboot' not loaded")
+      }
 
       # Calculate CLs
-      x.boot <- one.boot(vec, mean, R = 10000)
-      mod.boot <- boot.ci(x.boot, type = "bca")
+      x.boot <- simpleboot::one.boot(vec, mean, R = 10000)
+      mod.boot <- boot::boot.ci(x.boot, type = "bca")
       boot.lcl <- mod.boot$bca[4]
       boot.ucl <- mod.boot$bca[5]
     }
@@ -1080,7 +1088,9 @@ beta.normal <- function(v, n = NULL, sh1 = 0.6, sh2 = 0.1, mn = NULL, sdev = 1) 
     stop(msg.err)
   }
 
-  require(VGAM) # For betanorm functions
+  if (!requireNamespace("VGAM", quietly = TRUE)) {
+    stop("ERROR: package 'VGAM' not loaded")
+  }
 
   if (is.null(mn)) mn <- mean(v, na.rm = TRUE)
   # v.no.na <- v[!is.na(v)]
@@ -1088,7 +1098,7 @@ beta.normal <- function(v, n = NULL, sh1 = 0.6, sh2 = 0.1, mn = NULL, sdev = 1) 
   if (is.null(n)) n <- length(v)
 
   # Output new betanormal vector
-  v2 <- rbetanorm(n, shape1 = sh1, shape2 = sh2, mean = mn, sd = sdev)
+  v2 <- VGAM::rbetanorm(n, shape1 = sh1, shape2 = sh2, mean = mn, sd = sdev)
 
   # v2<- 1 / ( 1+exp(v2) )
 
